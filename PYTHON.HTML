@@ -1,0 +1,2691 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shadils Studio Python Jam</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M11.9 2C7.4 2 7.7 4 7.7 4v2.1h4.4v.6H5.9S3 6.4 3 10.9s2.5 4.4 2.5 4.4h1.5v-2.1s-.1-2.5 2.5-2.5h4.3s2.4 0 2.4-2.3V4.4S16.6 2 11.9 2zm-2.4 1.4a.8.8 0 1 1 0 1.6.8.8 0 0 1 0-1.6z' fill='%233776AB'/%3E%3Cpath d='M12.1 22c4.5 0 4.2-2 4.2-2v-2.1h-4.4v-.6h6.2s2.9.3 2.9-4.2-2.5-4.4-2.5-4.4H17v2.1s.1 2.5-2.5 2.5h-4.3s-2.4 0-2.4 2.3v4s-.4 2.4 4.3 2.4zm2.4-1.4a.8.8 0 1 1 0-1.6.8.8 0 0 1 0 1.6z' fill='%23FFD43B'/%3E%3C/svg%3E">
+
+    <script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js"></script>
+    <script>
+        // Allow Monaco Editor web workers to run even when opened via file://
+        window.MonacoEnvironment = {
+            getWorkerUrl: function () {
+                return `data:text/javascript;charset=utf-8,${encodeURIComponent(`
+                    self.MonacoEnvironment = {
+                        baseUrl: 'https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/'
+                    };
+                    importScripts('https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs/base/worker/workerMain.js');
+                `)}`;
+            }
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs/loader.js"></script>
+
+    <style>
+        :root {
+            --bg-titlebar: #181818;
+            --bg-activity: #181818;
+            --bg-sidebar: #181818;
+            --bg-editor: #1e1e1e;
+            --bg-tab-inactive: #181818;
+            --bg-tab-active: #1e1e1e;
+            --bg-panel: #181818;
+            --bg-hover: #2a2d2e;
+            --bg-active-item: #37373d;
+            --border: #2b2b2b;
+            --accent: #0078d4;
+            --accent-hover: #1a86d8;
+            --run-green: #2ea043;
+            --run-green-hover: #3fb950;
+            --text-primary: #cccccc;
+            --text-muted: #858585;
+            --text-bright: #ffffff;
+            --status-bg: #007acc;
+            --status-loading: #9a6700;
+            --status-error: #c72e0f;
+        }
+
+        body[data-theme="pystudio-doomsday"] {
+            --bg-titlebar: #07090d;
+            --bg-activity: #07090d;
+            --bg-sidebar: #090c12;
+            --bg-editor: #0b0e14;
+            --bg-tab-inactive: #07090d;
+            --bg-tab-active: #0b0e14;
+            --bg-panel: #080b10;
+            --bg-hover: #151c28;
+            --bg-active-item: #182722;
+            --border: #1b2430;
+            --accent: #f5c518;
+            --accent-hover: #ffd54f;
+            --run-green: #0f7b4b;
+            --run-green-hover: #14995e;
+            --text-primary: #cfd8e3;
+            --text-muted: #6e7e94;
+            --text-bright: #f8fafc;
+            --status-bg: #0f5132;
+            --status-loading: #7c5800;
+            --status-error: #9e1c28;
+        }
+
+        body[data-theme="pystudio-onedark"] {
+            --bg-titlebar: #21252b;
+            --bg-activity: #21252b;
+            --bg-sidebar: #21252b;
+            --bg-editor: #282c34;
+            --bg-tab-inactive: #21252b;
+            --bg-tab-active: #282c34;
+            --bg-panel: #21252b;
+            --bg-hover: #2c313a;
+            --bg-active-item: #323842;
+            --border: #181a1f;
+            --accent: #528bff;
+            --accent-hover: #6b9cff;
+            --run-green: #2ea043;
+            --run-green-hover: #3fb950;
+            --text-primary: #abb2bf;
+            --text-muted: #636d83;
+            --text-bright: #d7dae0;
+            --status-bg: #21252b;
+            --status-loading: #3b4252;
+            --status-error: #9e2a2b;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            width: 100%;
+            overflow: hidden;
+            background: var(--bg-editor);
+            color: var(--text-primary);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 13px;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            text-rendering: optimizeLegibility;
+            user-select: none;
+        }
+
+        .ide-shell {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            height: 100dvh;
+            width: 100%;
+        }
+
+        /* Top Title / Command Bar */
+        .titlebar {
+            min-height: 38px;
+            height: auto;
+            background: var(--bg-titlebar);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            padding: 5px 12px;
+            gap: 8px 12px;
+            flex-shrink: 0;
+        }
+
+        .titlebar-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .app-brand {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-weight: 600;
+            color: var(--text-bright);
+            font-size: 13px;
+            letter-spacing: 0.2px;
+        }
+
+        .app-badge {
+            font-size: 10px;
+            padding: 1px 6px;
+            border-radius: 4px;
+            background: #264f78;
+            color: #9cdcfe;
+            font-weight: 600;
+        }
+
+        .titlebar-center {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .titlebar-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .ide-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border: 1px solid #3c3c3c;
+            background: #252526;
+            color: var(--text-primary);
+            padding: 4px 11px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s;
+        }
+
+        .ide-btn:hover {
+            background: #323233;
+            border-color: #505050;
+            color: var(--text-bright);
+        }
+
+        .ide-btn-run {
+            background: var(--run-green);
+            border-color: var(--run-green);
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .ide-btn-run:hover {
+            background: var(--run-green-hover);
+            border-color: var(--run-green-hover);
+        }
+
+        .ide-btn-run:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .theme-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .theme-trigger {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: #252526;
+            color: var(--text-primary);
+            border: 1px solid #3c3c3c;
+            border-radius: 5px;
+            padding: 4px 9px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s;
+        }
+
+        .theme-trigger:hover,
+        .theme-dropdown.open .theme-trigger {
+            background: #323233;
+            border-color: var(--accent);
+            color: var(--text-bright);
+        }
+
+        .theme-chevron {
+            transition: transform 0.18s ease;
+            opacity: 0.8;
+        }
+
+        .theme-dropdown.open .theme-chevron {
+            transform: rotate(180deg);
+        }
+
+        .theme-menu {
+            position: absolute;
+            top: calc(100% + 5px);
+            right: 0;
+            min-width: 195px;
+            background: var(--bg-panel);
+            border: 1px solid #3c3c3c;
+            border-radius: 7px;
+            padding: 4px;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+            z-index: 200;
+            display: none;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .theme-dropdown.open .theme-menu {
+            display: flex;
+        }
+
+        .theme-option {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            width: 100%;
+            padding: 6px 9px;
+            border: none;
+            border-radius: 5px;
+            background: transparent;
+            color: var(--text-primary);
+            font-size: 12px;
+            text-align: left;
+            cursor: pointer;
+            transition: background 0.12s, color 0.12s;
+        }
+
+        .theme-option:hover {
+            background: var(--bg-hover);
+            color: var(--text-bright);
+        }
+
+        .theme-option.active {
+            background: var(--bg-active-item);
+            color: var(--text-bright);
+            font-weight: 600;
+        }
+
+        .theme-option-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .theme-swatches {
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .theme-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+
+        .theme-check {
+            color: var(--accent);
+            opacity: 0;
+        }
+
+        .theme-option.active .theme-check {
+            opacity: 1;
+        }
+
+        /* Middle Workspace */
+        .workspace {
+            display: flex;
+            flex: 1;
+            min-height: 0;
+        }
+
+        /* Activity Bar */
+        .activity-bar {
+            width: 46px;
+            background: var(--bg-activity);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 6px;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .activity-btn {
+            width: 46px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            border: none;
+            border-left: 2px solid transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 18px;
+            position: relative;
+        }
+
+        .activity-btn:hover {
+            color: var(--text-bright);
+        }
+
+        .activity-btn.active {
+            color: var(--text-bright);
+            border-left-color: var(--text-bright);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 230px;
+            background: var(--bg-sidebar);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .sidebar.collapsed {
+            display: none;
+        }
+
+        .sidebar-header {
+            height: 34px;
+            padding: 0 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .sidebar-actions {
+            display: flex;
+            gap: 4px;
+        }
+
+        .icon-mini-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 2px 5px;
+            border-radius: 3px;
+            font-size: 13px;
+        }
+
+        .icon-mini-btn:hover {
+            background: var(--bg-hover);
+            color: var(--text-bright);
+        }
+
+        .sidebar-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 6px 0;
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 5px 14px;
+            cursor: pointer;
+            font-size: 13px;
+            color: var(--text-primary);
+        }
+
+        .file-item:hover {
+            background: var(--bg-hover);
+        }
+
+        .file-item.active {
+            background: var(--bg-active-item);
+            color: var(--text-bright);
+        }
+
+        .file-item-left {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .file-delete {
+            opacity: 0;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 12px;
+            padding: 0 4px;
+        }
+
+        .file-item:hover .file-delete {
+            opacity: 1;
+        }
+
+        .file-delete:hover {
+            color: #f48771;
+        }
+
+        .new-file-row {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            padding: 4px 12px 4px 14px;
+            background: #252526;
+        }
+
+        .new-file-input {
+            flex: 1;
+            min-width: 0;
+            background: #3c3c3c;
+            color: var(--text-bright);
+            border: 1px solid var(--accent);
+            border-radius: 3px;
+            padding: 2px 6px;
+            font-size: 13px;
+            font-family: inherit;
+            outline: none;
+        }
+
+        .var-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 5px 12px;
+            font-family: Consolas, "Cascadia Code", monospace;
+            font-size: 12px;
+            border-bottom: 1px solid #222;
+            gap: 8px;
+        }
+
+        .var-name { color: #9cdcfe; font-weight: 600; }
+        .var-type { color: #4ec9b0; font-size: 11px; }
+        .var-val {
+            color: #ce9178;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            max-width: 95px;
+        }
+
+        /* Editor + Terminal Column */
+        .main-column {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            min-height: 0;
+        }
+
+        /* Editor Tabs */
+        .tabs-bar {
+            height: 35px;
+            background: var(--bg-tab-inactive);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            overflow-x: auto;
+            overflow-y: hidden;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            flex-shrink: 0;
+        }
+
+        .tabs-bar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .tab {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            padding: 0 14px;
+            background: var(--bg-tab-inactive);
+            border-right: 1px solid var(--border);
+            border-top: 2px solid transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .tab:hover {
+            background: #232323;
+            color: var(--text-primary);
+        }
+
+        .tab.active {
+            background: var(--bg-tab-active);
+            color: var(--text-bright);
+            border-top-color: var(--accent);
+        }
+
+        .tab-close {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 2px;
+            border-radius: 3px;
+            opacity: 0.65;
+            margin-left: 2px;
+        }
+
+        .tab:hover .tab-close,
+        .tab.active .tab-close {
+            opacity: 1;
+        }
+
+        .tab-close:hover {
+            background: var(--bg-hover);
+            color: var(--text-bright);
+        }
+
+        .editor-empty {
+            position: absolute;
+            inset: 0;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            color: var(--text-muted);
+            background: var(--bg-editor);
+        }
+
+        .editor-empty.visible {
+            display: flex;
+        }
+
+        .breadcrumbs {
+            height: 22px;
+            background: var(--bg-editor);
+            border-bottom: 1px solid #252526;
+            padding: 0 14px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+
+        /* Monaco Container */
+        .editor-wrap {
+            flex: 1;
+            min-height: 140px;
+            position: relative;
+            background: var(--bg-editor);
+        }
+
+        #monaco-container {
+            width: 100%;
+            height: 100%;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Resizer Handle */
+        .panel-resizer {
+            height: 5px;
+            background: var(--border);
+            cursor: ns-resize;
+            flex-shrink: 0;
+            transition: background 0.15s;
+        }
+
+        .panel-resizer:hover,
+        .panel-resizer.dragging {
+            background: var(--accent);
+        }
+
+        /* Bottom Terminal Panel */
+        .bottom-panel {
+            height: 210px;
+            min-height: 90px;
+            background: var(--bg-panel);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .panel-header {
+            height: 34px;
+            padding: 0 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .panel-tabs {
+            display: flex;
+            gap: 18px;
+            height: 100%;
+        }
+
+        .panel-tab {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            border-bottom: 2px solid transparent;
+            cursor: pointer;
+        }
+
+        .panel-tab.active {
+            color: var(--text-bright);
+            border-bottom-color: var(--accent);
+        }
+
+        .terminal-body {
+            flex: 1;
+            padding: 12px 16px;
+            overflow-y: auto;
+            font-family: "JetBrains Mono", "Cascadia Code", "Fira Code", Consolas, monospace;
+            font-size: 13.5px;
+            line-height: 1.6;
+            letter-spacing: 0.15px;
+            -webkit-font-smoothing: antialiased;
+            user-select: text;
+            scrollbar-width: thin;
+            scrollbar-color: #3a3f4b transparent;
+        }
+
+        .terminal-body::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .terminal-body::-webkit-scrollbar-thumb {
+            background: #3a3f4b;
+            border-radius: 3px;
+        }
+
+        .term-line {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .term-cmd {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12.5px;
+            padding-bottom: 6px;
+            margin-bottom: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .term-cmd-arrow { color: #4ec9b0; font-weight: 700; }
+        .term-cmd-dir { color: #64748b; }
+        .term-cmd-bin { color: #61afef; font-weight: 600; }
+        .term-cmd-file { color: #f5c518; font-weight: 600; }
+
+        .term-out {
+            color: #e2e8f0;
+        }
+
+        .term-err {
+            color: #fca5a5;
+            background: rgba(239, 68, 68, 0.08);
+            padding: 6px 10px;
+            border-left: 3px solid #ef4444;
+            border-radius: 0 4px 4px 0;
+            margin: 4px 0;
+        }
+
+        .term-info {
+            color: #6ee7b7;
+            opacity: 0.82;
+            margin-top: 8px;
+            font-size: 12px;
+        }
+
+        .term-input-row {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin: 3px 0;
+        }
+
+        .term-prompt {
+            color: #facc15;
+            white-space: pre-wrap;
+        }
+
+        .term-input {
+            flex: 1;
+            min-width: 120px;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #7dd3fc;
+            font-family: "JetBrains Mono", "Cascadia Code", "Fira Code", Consolas, monospace;
+            font-size: 13.5px;
+            line-height: 1.6;
+            padding: 0;
+            caret-color: #f5c518;
+        }
+
+        .term-input-echo {
+            color: #7dd3fc;
+            white-space: pre-wrap;
+        }
+
+        /* Status Bar */
+        .statusbar {
+            height: 24px;
+            background: var(--status-bg);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 12px;
+            font-size: 12px;
+            flex-shrink: 0;
+        }
+
+        .statusbar.loading {
+            background: var(--status-loading);
+        }
+
+        .statusbar.error {
+            background: var(--status-error);
+        }
+
+        .status-left,
+        .status-right {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .ide-btn svg,
+        .activity-btn svg,
+        .icon-mini-btn svg,
+        .file-item-left svg,
+        .tab svg,
+        .app-brand svg,
+        .status-left svg {
+            flex-shrink: 0;
+            display: block;
+        }
+
+        .status-left {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .svg-spin {
+            animation: spin 1.1s linear infinite;
+        }
+
+        .points-pill {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 3px 10px 3px 6px;
+            border-radius: 7px;
+            background: linear-gradient(180deg, #4b5d34 0%, #334022 100%);
+            border: 2px solid #141a10;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 2px 0 #0d120b;
+            color: #f5f2e6;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.3px;
+            text-shadow: 1px 1px 0 #141a10;
+            transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.18s ease;
+        }
+
+        .points-pill.earn-glow {
+            transform: scale(1.1) translateY(-1px);
+            filter: brightness(1.12);
+        }
+
+        .coin-svg {
+            display: block;
+            flex-shrink: 0;
+            transform-style: preserve-3d;
+            filter: drop-shadow(0 1px 0 #141a10);
+        }
+
+        .coin-svg.coin-flip {
+            animation: coinFlip 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes coinFlip {
+            0%   { transform: rotateY(0deg) scale(1); }
+            50%  { transform: rotateY(180deg) scale(1.25); }
+            100% { transform: rotateY(360deg) scale(1); }
+        }
+
+        .points-value {
+            color: #ffd233;
+            font-variant-numeric: tabular-nums;
+            font-weight: 900;
+            text-shadow: 1px 1px 0 #1a1405;
+        }
+
+        .points-float {
+            position: fixed;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 9px;
+            border-radius: 7px;
+            background: linear-gradient(180deg, #4b5d34 0%, #334022 100%);
+            border: 2px solid #141a10;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 2px 0 #0d120b;
+            color: #ffd233;
+            font-size: 12px;
+            font-weight: 900;
+            text-shadow: 1px 1px 0 #141a10;
+            pointer-events: none;
+            z-index: 9999;
+            animation: floatUpPoints 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes floatUpPoints {
+            0%   { opacity: 0; transform: translateY(10px) scale(0.8); }
+            20%  { opacity: 1; transform: translateY(0px) scale(1.08); }
+            100% { opacity: 0; transform: translateY(-28px) scale(0.95); }
+        }
+
+        @media (max-width: 900px) {
+            .app-badge {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .workspace {
+                position: relative;
+            }
+            .sidebar {
+                position: absolute;
+                left: 46px;
+                top: 0;
+                bottom: 0;
+                z-index: 50;
+                box-shadow: 6px 0 24px rgba(0, 0, 0, 0.55);
+            }
+            .bottom-panel {
+                height: 155px;
+            }
+            .hide-mobile {
+                display: none;
+            }
+            .titlebar-right {
+                flex-wrap: wrap;
+                gap: 6px;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .titlebar {
+                padding: 6px 8px;
+                gap: 6px;
+            }
+            .titlebar-left {
+                width: 100%;
+                justify-content: space-between;
+            }
+            .titlebar-right {
+                width: 100%;
+                justify-content: flex-end;
+            }
+            .points-label {
+                display: none;
+            }
+            .activity-bar {
+                width: 40px;
+            }
+            .activity-btn {
+                width: 40px;
+                height: 40px;
+            }
+            .sidebar {
+                left: 40px;
+                width: 205px;
+            }
+            .ide-btn {
+                padding: 4px 8px;
+                font-size: 11px;
+            }
+            .theme-trigger {
+                padding: 4px 6px;
+                font-size: 11px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="ide-shell">
+        <!-- Top Title Bar -->
+        <header class="titlebar">
+            <div class="titlebar-left">
+                <div class="app-brand">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M11.9 2C7.4 2 7.7 4 7.7 4v2.1h4.4v.6H5.9S3 6.4 3 10.9s2.5 4.4 2.5 4.4h1.5v-2.1s-.1-2.5 2.5-2.5h4.3s2.4 0 2.4-2.3V4.4S16.6 2 11.9 2zm-2.4 1.4a.8.8 0 1 1 0 1.6.8.8 0 0 1 0-1.6z" fill="#3776AB"/>
+                        <path d="M12.1 22c4.5 0 4.2-2 4.2-2v-2.1h-4.4v-.6h6.2s2.9.3 2.9-4.2-2.5-4.4-2.5-4.4H17v2.1s.1 2.5-2.5 2.5h-4.3s-2.4 0-2.4 2.3v4s-.4 2.4 4.3 2.4zm2.4-1.4a.8.8 0 1 1 0-1.6.8.8 0 0 1 0 1.6z" fill="#FFD43B"/>
+                    </svg>
+                    <span>Shadils Studio Python Jam</span>
+                    <span class="app-badge">Python 3.12</span>
+                </div>
+                <div id="shadils-points-pill" class="points-pill" title="Earn +20 Shadils Points every time you run modified Python code!">
+                    <svg id="shadils-coin-svg" class="coin-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10" fill="#ffd233" stroke="#1a1405" stroke-width="2.1"/>
+                        <circle cx="12" cy="12" r="7.2" fill="#e59a0c" stroke="#fff3b0" stroke-width="1.1"/>
+                        <path d="M7.2 7.5a6.8 6.8 0 0 1 7.6-1.4" stroke="#fffbe6" stroke-width="1.5" stroke-linecap="round"/>
+                        <path d="M12 7.1l1.35 2.75 3.05.44-2.2 2.14.52 3.03L12 14.03l-2.72 1.43.52-3.03-2.2-2.14 3.05-.44L12 7.1z" fill="#fffbe6" stroke="#8c5800" stroke-width="0.9" stroke-linejoin="round"/>
+                    </svg>
+                    <span class="points-label">Shadils Points:</span>
+                    <span id="shadils-points" class="points-value">0</span>
+                </div>
+            </div>
+
+            <div class="titlebar-right">
+                <div id="theme-dropdown" class="theme-dropdown">
+                    <button id="theme-trigger" type="button" class="theme-trigger" title="Editor Color Theme">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="13.5" cy="6.5" r="1.2" fill="currentColor"/>
+                            <circle cx="17.5" cy="10.5" r="1.2" fill="currentColor"/>
+                            <circle cx="8.5" cy="7.5" r="1.2" fill="currentColor"/>
+                            <circle cx="6.5" cy="12.5" r="1.2" fill="currentColor"/>
+                            <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.6-.7 1.6-1.6 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16c3.3 0 6-2.7 6-6 0-4.9-4.5-8.6-10-8.6z"/>
+                        </svg>
+                        <span id="theme-label">Batman: Doomsday</span>
+                        <svg class="theme-chevron" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polyline points="4 6 8 10 12 6"/>
+                        </svg>
+                    </button>
+                    <div id="theme-menu" class="theme-menu" role="listbox" aria-label="Editor Color Theme">
+                        <button type="button" class="theme-option" data-theme="pystudio-doomsday">
+                            <span class="theme-option-left">
+                                <span class="theme-swatches">
+                                    <span class="theme-dot" style="background:#0b0e14"></span>
+                                    <span class="theme-dot" style="background:#00e676"></span>
+                                    <span class="theme-dot" style="background:#f5c518"></span>
+                                </span>
+                                <span>Batman: Doomsday</span>
+                            </span>
+                            <svg class="theme-check" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3.5 8.5 6.5 11.5 12.5 4.5"/></svg>
+                        </button>
+                        <button type="button" class="theme-option" data-theme="pystudio-dark">
+                            <span class="theme-option-left">
+                                <span class="theme-swatches">
+                                    <span class="theme-dot" style="background:#1e1e1e"></span>
+                                    <span class="theme-dot" style="background:#4ec9b0"></span>
+                                    <span class="theme-dot" style="background:#c586c0"></span>
+                                </span>
+                                <span>VS Code Dark+</span>
+                            </span>
+                            <svg class="theme-check" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3.5 8.5 6.5 11.5 12.5 4.5"/></svg>
+                        </button>
+                        <button type="button" class="theme-option" data-theme="pystudio-onedark">
+                            <span class="theme-option-left">
+                                <span class="theme-swatches">
+                                    <span class="theme-dot" style="background:#282c34"></span>
+                                    <span class="theme-dot" style="background:#61afef"></span>
+                                    <span class="theme-dot" style="background:#c678dd"></span>
+                                </span>
+                                <span>One Dark Pro</span>
+                            </span>
+                            <svg class="theme-check" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3.5 8.5 6.5 11.5 12.5 4.5"/></svg>
+                        </button>
+                        <button type="button" class="theme-option" data-theme="pystudio-monokai">
+                            <span class="theme-option-left">
+                                <span class="theme-swatches">
+                                    <span class="theme-dot" style="background:#272822"></span>
+                                    <span class="theme-dot" style="background:#a6e22e"></span>
+                                    <span class="theme-dot" style="background:#f92672"></span>
+                                </span>
+                                <span>Monokai</span>
+                            </span>
+                            <svg class="theme-check" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3.5 8.5 6.5 11.5 12.5 4.5"/></svg>
+                        </button>
+                    </div>
+                </div>
+                <button class="ide-btn" onclick="changeFontSize(-1)" title="Decrease Font Size">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="7"/>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                        <line x1="8" y1="11" x2="14" y2="11"/>
+                    </svg>
+                </button>
+                <button class="ide-btn" onclick="changeFontSize(1)" title="Increase Font Size">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="7"/>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                        <line x1="11" y1="8" x2="11" y2="14"/>
+                        <line x1="8" y1="11" x2="14" y2="11"/>
+                    </svg>
+                </button>
+                <button id="run-btn" class="ide-btn ide-btn-run" onclick="runCode()" title="Run Python (Ctrl+Enter or F5)">
+                    <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                        <path d="M4 2.5v11l9-5.5-9-5.5z"/>
+                    </svg>
+                    <span>Run</span>
+                </button>
+                <button class="ide-btn" onclick="clearTerminal()" title="Clear Terminal">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="3 6 5 6 21 6"/>
+                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                        <path d="M10 11v6"/>
+                        <path d="M14 11v6"/>
+                        <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+                    </svg>
+                    <span>Clear</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Workspace -->
+        <div class="workspace">
+            <!-- Activity Bar -->
+            <aside class="activity-bar">
+                <button id="act-explorer" class="activity-btn active" onclick="switchSidebar('explorer')" title="Explorer">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                    </svg>
+                </button>
+                <button id="act-vars" class="activity-btn" onclick="switchSidebar('vars')" title="Variables Inspector">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="7"/>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                    </svg>
+                </button>
+            </aside>
+
+            <!-- Sidebar -->
+            <aside id="sidebar" class="sidebar">
+                <div class="sidebar-header">
+                    <span id="sidebar-title">Explorer</span>
+                    <div class="sidebar-actions" id="explorer-actions">
+                        <button class="icon-mini-btn" onclick="createNewFile()" title="New Python File">
+                            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+                                <line x1="8" y1="3" x2="8" y2="13"/>
+                                <line x1="3" y1="8" x2="13" y2="8"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div id="sidebar-content" class="sidebar-content"></div>
+            </aside>
+
+            <!-- Editor + Bottom Terminal -->
+            <main class="main-column">
+                <div id="tabs-bar" class="tabs-bar"></div>
+                <div id="breadcrumbs" class="breadcrumbs">workspace &rsaquo; main.py</div>
+
+                <div class="editor-wrap">
+                    <div id="monaco-container"></div>
+                    <div id="editor-empty" class="editor-empty">
+                        <svg width="44" height="44" viewBox="0 0 24 24" fill="none" opacity="0.45" aria-hidden="true">
+                            <path d="M11.9 2C7.4 2 7.7 4 7.7 4v2.1h4.4v.6H5.9S3 6.4 3 10.9s2.5 4.4 2.5 4.4h1.5v-2.1s-.1-2.5 2.5-2.5h4.3s2.4 0 2.4-2.3V4.4S16.6 2 11.9 2zm-2.4 1.4a.8.8 0 1 1 0 1.6.8.8 0 0 1 0-1.6z" fill="#3776AB"/>
+                            <path d="M12.1 22c4.5 0 4.2-2 4.2-2v-2.1h-4.4v-.6h6.2s2.9.3 2.9-4.2-2.5-4.4-2.5-4.4H17v2.1s.1 2.5-2.5 2.5h-4.3s-2.4 0-2.4 2.3v4s-.4 2.4 4.3 2.4zm2.4-1.4a.8.8 0 1 1 0-1.6.8.8 0 0 1 0-1.6z" fill="#FFD43B"/>
+                        </svg>
+                        <div>No open tabs. Select a file from Explorer or create a new one.</div>
+                        <button class="ide-btn" onclick="createNewFile()">New Python File</button>
+                    </div>
+                </div>
+
+                <div id="panel-resizer" class="panel-resizer" title="Drag to resize terminal"></div>
+
+                <section id="bottom-panel" class="bottom-panel">
+                    <div class="panel-header">
+                        <div class="panel-tabs">
+                            <div class="panel-tab active">Terminal</div>
+                        </div>
+                        <div style="display:flex; gap:8px; align-items:center;">
+                            <span id="exec-time" style="color:var(--text-muted); font-size:11px;"></span>
+                            <button class="icon-mini-btn" onclick="clearTerminal()" title="Clear Output">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <polyline points="3 6 5 6 21 6"/>
+                                    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                                    <path d="M10 11v6"/>
+                                    <path d="M14 11v6"/>
+                                    <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="output" class="terminal-body">
+                        <div class="term-info">PyStudio Terminal ready. Press Run (or Ctrl+Enter / F5) to execute Python.</div>
+                    </div>
+                </section>
+            </main>
+        </div>
+
+        <!-- Status Bar -->
+        <footer id="statusbar" class="statusbar loading">
+            <div class="status-left">
+                <span id="status-icon">
+                    <svg class="svg-spin" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                        <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
+                    </svg>
+                </span>
+                <span id="status">Loading Python (Pyodide)...</span>
+            </div>
+            <div class="status-right">
+                <span id="cursor-pos">Ln 1, Col 1</span>
+                <span class="hide-mobile">Spaces: 4</span>
+                <span class="hide-mobile">UTF-8</span>
+                <span>Python</span>
+                <span class="hide-mobile">IntelliSense: Active</span>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. Virtual File System (persisted in localStorage)
+        // ==========================================
+        const DEFAULT_FILES = {
+            "main.py": `# PyStudio IDE — Ultra-Realistic Python Editor
+# Try typing variables, types (int, str, list, dict), or "." for auto-suggest!
+
+from typing import List, Dict
+
+app_name: str = "PyStudio IDE"
+version: float = 2.0
+is_ready: bool = True
+scores: List[int] = [95, 88, 92, 100]
+user_info: Dict[str, str] = {"role": "developer", "lang": "Python"}
+
+def greet(name: str, count: int = 3) -> str:
+    """Return a formatted greeting message."""
+    for i in range(1, count + 1):
+        print(f"[{i}] Welcome to {name}!")
+    return f"Loaded {name} v{version}"
+
+message = greet(app_name)
+print("Summary:", message)
+print("Top score:", max(scores), "| Average:", sum(scores) / len(scores))
+`
+        };
+
+        let files = {};
+        try {
+            const saved = localStorage.getItem("pystudio_files_v1");
+            files = saved ? JSON.parse(saved) : { ...DEFAULT_FILES };
+            if (!Object.keys(files).length) files = { ...DEFAULT_FILES };
+        } catch {
+            files = { ...DEFAULT_FILES };
+        }
+
+        let openTabs = [];
+        try {
+            const savedTabs = localStorage.getItem("pystudio_open_tabs_v1");
+            openTabs = savedTabs
+                ? JSON.parse(savedTabs).filter(f => files.hasOwnProperty(f))
+                : Object.keys(files);
+        } catch {
+            openTabs = Object.keys(files);
+        }
+        if (!openTabs.length && Object.keys(files).length) {
+            openTabs = [Object.keys(files)[0]];
+        }
+
+        const THEME_NAMES = {
+            "pystudio-doomsday": "Batman: Doomsday",
+            "pystudio-dark": "VS Code Dark+",
+            "pystudio-onedark": "One Dark Pro",
+            "pystudio-monokai": "Monokai"
+        };
+
+        let activeFile = openTabs[0] || null;
+        let currentTheme = localStorage.getItem("pystudio_theme_v1") || "pystudio-doomsday";
+        if (!THEME_NAMES[currentTheme]) currentTheme = "pystudio-doomsday";
+
+        function applyThemeUI(themeId) {
+            currentTheme = themeId;
+            document.body.setAttribute("data-theme", themeId);
+            document.getElementById("theme-label").textContent = THEME_NAMES[themeId] || themeId;
+            document.querySelectorAll("#theme-menu .theme-option").forEach(btn => {
+                btn.classList.toggle("active", btn.dataset.theme === themeId);
+            });
+            try { localStorage.setItem("pystudio_theme_v1", themeId); } catch {}
+            if (typeof monaco !== "undefined" && editor && editor.getModel) monaco.editor.setTheme(themeId);
+        }
+
+        applyThemeUI(currentTheme);
+        let editor = null;
+        let currentFontSize = 15;
+        let sidebarMode = "explorer";
+        let lastVariables = [];
+
+        function saveFiles() {
+            try {
+                localStorage.setItem("pystudio_files_v1", JSON.stringify(files));
+            } catch { /* ignore storage quota errors */ }
+        }
+
+        function saveOpenTabs() {
+            try {
+                localStorage.setItem("pystudio_open_tabs_v1", JSON.stringify(openTabs));
+            } catch { /* ignore storage quota errors */ }
+        }
+
+        function syncEditorVisibility() {
+            const monacoEl = document.getElementById("monaco-container");
+            const emptyEl = document.getElementById("editor-empty");
+            if (activeFile && files.hasOwnProperty(activeFile)) {
+                monacoEl.style.display = "block";
+                emptyEl.classList.remove("visible");
+            } else {
+                monacoEl.style.display = "none";
+                emptyEl.classList.add("visible");
+            }
+        }
+
+        // ==========================================
+        // 2. Sidebar & Tabs Rendering
+        // ==========================================
+        const PY_FILE_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M11.9 2C7.4 2 7.7 4 7.7 4v2.1h4.4v.6H5.9S3 6.4 3 10.9s2.5 4.4 2.5 4.4h1.5v-2.1s-.1-2.5 2.5-2.5h4.3s2.4 0 2.4-2.3V4.4S16.6 2 11.9 2zm-2.4 1.4a.8.8 0 1 1 0 1.6.8.8 0 0 1 0-1.6z" fill="#3776AB"/><path d="M12.1 22c4.5 0 4.2-2 4.2-2v-2.1h-4.4v-.6h6.2s2.9.3 2.9-4.2-2.5-4.4-2.5-4.4H17v2.1s.1 2.5-2.5 2.5h-4.3s-2.4 0-2.4 2.3v4s-.4 2.4 4.3 2.4zm2.4-1.4a.8.8 0 1 1 0-1.6.8.8 0 0 1 0 1.6z" fill="#FFD43B"/></svg>`;
+        const CLOSE_SVG = `<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="4" x2="12" y2="12"/><line x1="12" y1="4" x2="4" y2="12"/></svg>`;
+
+        function renderSidebar() {
+            const container = document.getElementById("sidebar-content");
+            const title = document.getElementById("sidebar-title");
+            const actions = document.getElementById("explorer-actions");
+
+            if (sidebarMode === "explorer") {
+                title.textContent = "Explorer";
+                actions.style.display = "flex";
+                container.innerHTML = "";
+                Object.keys(files).forEach(fname => {
+                    const item = document.createElement("div");
+                    item.className = "file-item" + (fname === activeFile ? " active" : "");
+                    item.onclick = () => switchFile(fname);
+
+                    const left = document.createElement("div");
+                    left.className = "file-item-left";
+                    left.innerHTML = `${PY_FILE_SVG}<span>${escapeHtml(fname)}</span>`;
+                    item.appendChild(left);
+
+                    if (Object.keys(files).length > 1) {
+                        const del = document.createElement("button");
+                        del.className = "file-delete";
+                        del.innerHTML = CLOSE_SVG;
+                        del.title = "Delete file";
+                        del.onclick = (e) => {
+                            e.stopPropagation();
+                            deleteFile(fname);
+                        };
+                        item.appendChild(del);
+                    }
+                    container.appendChild(item);
+                });
+            } else {
+                title.textContent = "Variables";
+                actions.style.display = "none";
+                if (!lastVariables.length) {
+                    container.innerHTML = `<div style="padding:12px; color:var(--text-muted); font-size:12px;">Run your code to inspect live Python variables here.</div>`;
+                    return;
+                }
+                container.innerHTML = lastVariables.map(v => `
+                    <div class="var-row" title="${escapeHtml(v.name)}: ${escapeHtml(v.type)} = ${escapeHtml(v.value)}">
+                        <div>
+                            <div class="var-name">${escapeHtml(v.name)}</div>
+                            <div class="var-type">${escapeHtml(v.type)}</div>
+                        </div>
+                        <div class="var-val">${escapeHtml(v.value)}</div>
+                    </div>
+                `).join("");
+            }
+        }
+
+        function renderTabs() {
+            const bar = document.getElementById("tabs-bar");
+            bar.innerHTML = "";
+            openTabs.forEach(fname => {
+                if (!files.hasOwnProperty(fname)) return;
+                const tab = document.createElement("div");
+                tab.className = "tab" + (fname === activeFile ? " active" : "");
+                tab.innerHTML = `${PY_FILE_SVG}<span>${escapeHtml(fname)}</span>`;
+                tab.onclick = () => switchFile(fname);
+                tab.addEventListener("auxclick", (e) => {
+                    if (e.button === 1) {
+                        e.preventDefault();
+                        closeTab(fname);
+                    }
+                });
+
+                const closeBtn = document.createElement("button");
+                closeBtn.className = "tab-close";
+                closeBtn.innerHTML = CLOSE_SVG;
+                closeBtn.title = "Close tab";
+                closeBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    closeTab(fname);
+                };
+                tab.appendChild(closeBtn);
+                bar.appendChild(tab);
+            });
+            const activeTabEl = bar.querySelector(".tab.active");
+            if (activeTabEl) {
+                activeTabEl.scrollIntoView({ block: "nearest", inline: "nearest" });
+            }
+            document.getElementById("breadcrumbs").innerHTML = activeFile
+                ? `workspace &rsaquo; ${escapeHtml(activeFile)}`
+                : "workspace";
+            syncEditorVisibility();
+        }
+
+        function switchSidebar(mode) {
+            const sidebar = document.getElementById("sidebar");
+            if (sidebarMode === mode && !sidebar.classList.contains("collapsed")) {
+                sidebar.classList.add("collapsed");
+                document.getElementById("act-explorer").classList.remove("active");
+                document.getElementById("act-vars").classList.remove("active");
+                return;
+            }
+            sidebar.classList.remove("collapsed");
+            sidebarMode = mode;
+            document.getElementById("act-explorer").classList.toggle("active", mode === "explorer");
+            document.getElementById("act-vars").classList.toggle("active", mode === "vars");
+            renderSidebar();
+        }
+
+        function switchFile(fname) {
+            if (!files.hasOwnProperty(fname)) return;
+            if (editor && activeFile && files.hasOwnProperty(activeFile)) {
+                files[activeFile] = editor.getValue();
+                saveFiles();
+            }
+            if (!openTabs.includes(fname)) {
+                openTabs.push(fname);
+                saveOpenTabs();
+            }
+            activeFile = fname;
+            syncEditorVisibility();
+            if (editor) {
+                editor.setValue(files[activeFile]);
+            }
+            if (window.innerWidth <= 768) {
+                document.getElementById("sidebar").classList.add("collapsed");
+                document.getElementById("act-explorer").classList.remove("active");
+                document.getElementById("act-vars").classList.remove("active");
+            }
+            renderSidebar();
+            renderTabs();
+        }
+
+        function closeTab(fname) {
+            const idx = openTabs.indexOf(fname);
+            if (idx === -1) return;
+            if (editor && activeFile === fname && files.hasOwnProperty(activeFile)) {
+                files[activeFile] = editor.getValue();
+                saveFiles();
+            }
+            openTabs.splice(idx, 1);
+            saveOpenTabs();
+
+            if (activeFile === fname) {
+                activeFile = openTabs[idx] || openTabs[idx - 1] || null;
+                syncEditorVisibility();
+                if (editor && activeFile) {
+                    editor.setValue(files[activeFile]);
+                }
+            }
+            renderSidebar();
+            renderTabs();
+        }
+
+        function createNewFile() {
+            const sidebar = document.getElementById("sidebar");
+            if (sidebar.classList.contains("collapsed") || sidebarMode !== "explorer") {
+                sidebar.classList.remove("collapsed");
+                sidebarMode = "explorer";
+                document.getElementById("act-explorer").classList.add("active");
+                document.getElementById("act-vars").classList.remove("active");
+                renderSidebar();
+            }
+
+            const container = document.getElementById("sidebar-content");
+            const existing = container.querySelector(".new-file-row");
+            if (existing) {
+                existing.querySelector("input").focus();
+                return;
+            }
+
+            const row = document.createElement("div");
+            row.className = "new-file-row";
+            row.innerHTML = PY_FILE_SVG;
+
+            const input = document.createElement("input");
+            input.type = "text";
+            input.className = "new-file-input";
+            input.value = `script_${Object.keys(files).length + 1}.py`;
+            input.placeholder = "filename.py";
+            input.spellcheck = false;
+            row.appendChild(input);
+
+            container.appendChild(row);
+            input.focus();
+            input.select();
+
+            let done = false;
+            const commit = () => {
+                if (done) return;
+                done = true;
+                const raw = input.value.trim();
+                if (!raw) {
+                    renderSidebar();
+                    return;
+                }
+                const clean = raw.endsWith(".py") ? raw : `${raw}.py`;
+                if (files[clean]) {
+                    switchFile(clean);
+                    return;
+                }
+                files[clean] = `# ${clean}\nprint("Hello from ${clean}!")\n`;
+                saveFiles();
+                switchFile(clean);
+            };
+
+            const cancel = () => {
+                if (done) return;
+                done = true;
+                renderSidebar();
+            };
+
+            input.addEventListener("keydown", (e) => {
+                if (e.key === "Enter") {
+                    e.preventDefault();
+                    commit();
+                } else if (e.key === "Escape") {
+                    e.preventDefault();
+                    cancel();
+                }
+            });
+
+            input.addEventListener("blur", cancel);
+        }
+
+        function deleteFile(fname) {
+            if (Object.keys(files).length <= 1) return;
+            delete files[fname];
+            const tabIdx = openTabs.indexOf(fname);
+            if (tabIdx !== -1) {
+                openTabs.splice(tabIdx, 1);
+                saveOpenTabs();
+            }
+            if (activeFile === fname) {
+                activeFile = openTabs[tabIdx] || openTabs[tabIdx - 1] || openTabs[0] || null;
+                syncEditorVisibility();
+                if (editor && activeFile) editor.setValue(files[activeFile]);
+            }
+            saveFiles();
+            renderSidebar();
+            renderTabs();
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        // ==========================================
+        // 3. Monaco Editor Setup: Custom Python Syntax Colors & IntelliSense
+        // ==========================================
+        renderSidebar();
+        renderTabs();
+
+        if (window.innerWidth <= 768) {
+            document.getElementById("sidebar").classList.add("collapsed");
+            document.getElementById("act-explorer").classList.remove("active");
+        }
+
+        function enableFallbackEditor(reason) {
+            const container = document.getElementById("monaco-container");
+            container.innerHTML = "";
+            const ta = document.createElement("textarea");
+            ta.id = "fallback-editor";
+            ta.spellcheck = false;
+            ta.value = activeFile ? (files[activeFile] || "") : "";
+            ta.style.cssText = "width:100%;height:100%;background:var(--bg-editor);color:var(--text-primary);border:none;outline:none;padding:14px;font-family:'JetBrains Mono',Consolas,monospace;font-size:15px;line-height:1.65;resize:none;tab-size:4;";
+            ta.addEventListener("input", () => {
+                if (!activeFile) return;
+                files[activeFile] = ta.value;
+                saveFiles();
+            });
+            container.appendChild(ta);
+            editor = {
+                getValue: () => ta.value,
+                setValue: (v) => { ta.value = v; },
+                updateOptions: (opts) => { if (opts.fontSize) ta.style.fontSize = opts.fontSize + "px"; }
+            };
+            if (reason) appendTerminal("Editor fallback mode: " + reason, "term-info");
+        }
+
+        if (typeof require === "function") {
+            require.config({
+                paths: { vs: "https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs" }
+            });
+
+            require(["vs/editor/editor.main"], function () {
+                try {
+                    registerCustomPythonTokenizer();
+                    registerCustomThemes();
+                    registerPythonIntelliSense();
+
+                    editor = monaco.editor.create(document.getElementById("monaco-container"), {
+                        value: activeFile ? files[activeFile] : "",
+                        language: "python",
+                        theme: currentTheme,
+                        fontSize: currentFontSize,
+                        fontFamily: "'JetBrains Mono', 'Cascadia Code', 'Fira Code', Consolas, monospace",
+                        fontWeight: "400",
+                        lineHeight: Math.round(currentFontSize * 1.65),
+                        letterSpacing: 0.15,
+                        fontLigatures: true,
+                        renderLineHighlight: "all",
+                        automaticLayout: true,
+                        minimap: { enabled: window.innerWidth > 768 },
+                        lineNumbers: "on",
+                        roundedSelection: true,
+                        scrollBeyondLastLine: false,
+                        tabSize: 4,
+                        insertSpaces: true,
+                        autoClosingBrackets: "always",
+                        autoClosingQuotes: "always",
+                        autoIndent: "full",
+                        formatOnType: true,
+                        bracketPairColorization: { enabled: true },
+                        guides: { indentation: true, bracketPairs: true },
+                        suggestOnTriggerCharacters: true,
+                        quickSuggestions: { other: true, comments: false, strings: true },
+                        quickSuggestionsDelay: 40,
+                        parameterHints: { enabled: true },
+                        wordBasedSuggestions: "off",
+                        cursorBlinking: "smooth",
+                        cursorSmoothCaretAnimation: "on",
+                        smoothScrolling: true,
+                        padding: { top: 10, bottom: 10 }
+                    });
+
+                    if (document.fonts && document.fonts.ready) {
+                        document.fonts.ready.then(() => monaco.editor.remeasureFonts());
+                    }
+
+                    editor.onDidChangeModelContent(() => {
+                        if (!activeFile) return;
+                        files[activeFile] = editor.getValue();
+                        saveFiles();
+                    });
+
+                    editor.onDidChangeCursorPosition((e) => {
+                        document.getElementById("cursor-pos").textContent =
+                            `Ln ${e.position.lineNumber}, Col ${e.position.column}`;
+                    });
+
+                    // Keyboard shortcuts: Ctrl+Enter or F5 to Run, Ctrl+F for Fullscreen
+                    editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => runCode());
+                    editor.addCommand(monaco.KeyCode.F5, () => runCode());
+                    editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyF, () => toggleFullscreen());
+
+                    window.addEventListener("resize", () => {
+                        if (editor && editor.updateOptions) {
+                            editor.updateOptions({ minimap: { enabled: window.innerWidth > 768 } });
+                        }
+                    });
+                } catch (err) {
+                    enableFallbackEditor(err.message || String(err));
+                }
+            }, function (err) {
+                enableFallbackEditor("Could not load Monaco Editor (" + (err && err.message ? err.message : "network error") + ")");
+            });
+        } else {
+            enableFallbackEditor("Monaco loader script did not load (check internet connection).");
+        }
+
+        function registerCustomPythonTokenizer() {
+            monaco.languages.setMonarchTokensProvider("python", {
+                defaultToken: "",
+                tokenPostfix: ".python",
+
+                keywords: [
+                    "and", "as", "assert", "async", "await", "break", "class", "continue",
+                    "def", "del", "elif", "else", "except", "finally", "for", "from",
+                    "global", "if", "import", "in", "is", "lambda", "nonlocal", "not",
+                    "or", "pass", "raise", "return", "try", "while", "with", "yield", "match", "case"
+                ],
+
+                datatypes: [
+                    "int", "float", "complex", "str", "bool", "bytes", "bytearray",
+                    "memoryview", "list", "tuple", "range", "dict", "set", "frozenset",
+                    "object", "type", "None", "True", "False",
+                    "List", "Dict", "Set", "Tuple", "Optional", "Union", "Any", "Callable"
+                ],
+
+                builtins: [
+                    "abs", "all", "any", "ascii", "bin", "breakpoint", "callable", "chr",
+                    "classmethod", "compile", "delattr", "dir", "divmod", "enumerate",
+                    "eval", "exec", "filter", "format", "getattr", "globals", "hasattr",
+                    "hash", "help", "hex", "id", "input", "isinstance", "issubclass",
+                    "iter", "len", "locals", "map", "max", "min", "next", "oct", "open",
+                    "ord", "pow", "print", "property", "repr", "reversed", "round",
+                    "setattr", "slice", "sorted", "staticmethod", "sum", "super", "vars", "zip"
+                ],
+
+                brackets: [
+                    { open: "{", close: "}", token: "delimiter.curly" },
+                    { open: "[", close: "]", token: "delimiter.bracket" },
+                    { open: "(", close: ")", token: "delimiter.parenthesis" }
+                ],
+
+                tokenizer: {
+                    root: [
+                        { include: "@whitespace" },
+                        { include: "@numbers" },
+                        { include: "@strings" },
+
+                        [/[,:;]/, "delimiter"],
+                        [/[{}\[\]()]/, "@brackets"],
+
+                        // Decorators
+                        [/@[a-zA-Z_]\w*/, "decorator"],
+
+                        // Function or class definition name
+                        [/(def)(\s+)([a-zA-Z_]\w*)/, ["keyword", "white", "entity.name.function"]],
+                        [/(class)(\s+)([a-zA-Z_]\w*)/, ["keyword", "white", "entity.name.class"]],
+
+                        // self / cls
+                        [/\b(self|cls)\b/, "variable.language"],
+
+                        // Identifiers, keywords, datatypes, builtins, function calls
+                        [/[a-zA-Z_]\w*(?=\s*\()/, {
+                            cases: {
+                                "@datatypes": "type.identifier",
+                                "@builtins": "support.function",
+                                "@keywords": "keyword",
+                                "@default": "entity.name.function"
+                            }
+                        }],
+
+                        [/[a-zA-Z_]\w*/, {
+                            cases: {
+                                "@keywords": "keyword",
+                                "@datatypes": "type.identifier",
+                                "@builtins": "support.function",
+                                "@default": "variable.identifier"
+                            }
+                        }],
+
+                        [/[=+\-*/%<>!&|^~]+/, "operator"]
+                    ],
+
+                    whitespace: [
+                        [/\s+/, "white"],
+                        [/(^#.*$)/, "comment"],
+                        [/#.*$/, "comment"]
+                    ],
+
+                    numbers: [
+                        [/0[xX][0-9a-fA-F_]+/, "number.hex"],
+                        [/0[bB][01_]+/, "number.binary"],
+                        [/0[oO][0-7_]+/, "number.octal"],
+                        [/\d[\d_]*\.[\d_]*([eE][\-+]?\d+)?[jJ]?/, "number.float"],
+                        [/\d[\d_]*([eE][\-+]?\d+)?[jJ]?/, "number"]
+                    ],
+
+                    strings: [
+                        [/([fF][rR]?|[rR]?[fF])(""")/, ["string.prefix", { token: "string", next: "@fStringTripleDouble" }]],
+                        [/([fF][rR]?|[rR]?[fF])(''')/, ["string.prefix", { token: "string", next: "@fStringTripleSingle" }]],
+                        [/([fF][rR]?|[rR]?[fF])(")/, ["string.prefix", { token: "string", next: "@fStringDouble" }]],
+                        [/([fF][rR]?|[rR]?[fF])(')/, ["string.prefix", { token: "string", next: "@fStringSingle" }]],
+
+                        [/[rRuUbB]{0,2}"""/, "string", "@stringTripleDouble"],
+                        [/[rRuUbB]{0,2}'''/, "string", "@stringTripleSingle"],
+                        [/[rRuUbB]{0,2}"([^"\\]|\\.)*$/, "string.invalid"],
+                        [/[rRuUbB]{0,2}'([^'\\]|\\.)*$/, "string.invalid"],
+                        [/[rRuUbB]{0,2}"/, "string", "@stringDouble"],
+                        [/[rRuUbB]{0,2}'/, "string", "@stringSingle"]
+                    ],
+
+                    fStringTripleDouble: [
+                        [/\{\{|\}\}/, "string.escape"],
+                        [/\{/, "delimiter.interpolation", "@fStringExpr"],
+                        [/[^\\"{}]+/, "string"],
+                        [/\\./, "string.escape"],
+                        [/"""/, "string", "@pop"],
+                        [/["}]/, "string"]
+                    ],
+
+                    fStringTripleSingle: [
+                        [/\{\{|\}\}/, "string.escape"],
+                        [/\{/, "delimiter.interpolation", "@fStringExpr"],
+                        [/[^\\'{}]+/, "string"],
+                        [/\\./, "string.escape"],
+                        [/'''/, "string", "@pop"],
+                        [/['}]/, "string"]
+                    ],
+
+                    fStringDouble: [
+                        [/\{\{|\}\}/, "string.escape"],
+                        [/\{/, "delimiter.interpolation", "@fStringExpr"],
+                        [/[^\\"{}]+/, "string"],
+                        [/\\./, "string.escape"],
+                        [/"/, "string", "@pop"],
+                        [/\}/, "string"]
+                    ],
+
+                    fStringSingle: [
+                        [/\{\{|\}\}/, "string.escape"],
+                        [/\{/, "delimiter.interpolation", "@fStringExpr"],
+                        [/[^\\'{}]+/, "string"],
+                        [/\\./, "string.escape"],
+                        [/'/, "string", "@pop"],
+                        [/\}/, "string"]
+                    ],
+
+                    fStringExpr: [
+                        [/\{/, "delimiter.curly", "@fStringNestedBrace"],
+                        [/\}/, "delimiter.interpolation", "@pop"],
+                        { include: "@root" }
+                    ],
+
+                    fStringNestedBrace: [
+                        [/\}/, "delimiter.curly", "@pop"],
+                        { include: "@root" }
+                    ],
+
+                    stringTripleDouble: [
+                        [/[^\\"]+/, "string"],
+                        [/\\./, "string.escape"],
+                        [/"""/, "string", "@pop"],
+                        [/"/, "string"]
+                    ],
+
+                    stringTripleSingle: [
+                        [/[^\\']+/, "string"],
+                        [/\\./, "string.escape"],
+                        [/'''/, "string", "@pop"],
+                        [/'/, "string"]
+                    ],
+
+                    stringDouble: [
+                        [/[^\\"]+/, "string"],
+                        [/\\./, "string.escape"],
+                        [/"/, "string", "@pop"]
+                    ],
+
+                    stringSingle: [
+                        [/[^\\']+/, "string"],
+                        [/\\./, "string.escape"],
+                        [/'/, "string", "@pop"]
+                    ]
+                }
+            });
+        }
+
+        function registerCustomThemes() {
+            // 1. VS Code Dark+
+            monaco.editor.defineTheme("pystudio-dark", {
+                base: "vs-dark",
+                inherit: true,
+                rules: [
+                    { token: "keyword", foreground: "C586C0", fontStyle: "bold" },
+                    { token: "type.identifier", foreground: "4EC9B0", fontStyle: "bold" },
+                    { token: "support.function", foreground: "DCDCAA" },
+                    { token: "entity.name.function", foreground: "DCDCAA" },
+                    { token: "entity.name.class", foreground: "4EC9B0", fontStyle: "bold" },
+                    { token: "variable.identifier", foreground: "9CDCFE" },
+                    { token: "variable.language", foreground: "569CD6", fontStyle: "italic" },
+                    { token: "decorator", foreground: "D7BA7D" },
+                    { token: "string", foreground: "CE9178" },
+                    { token: "string.prefix", foreground: "569CD6", fontStyle: "bold" },
+                    { token: "string.escape", foreground: "D7BA7D" },
+                    { token: "delimiter.interpolation", foreground: "569CD6", fontStyle: "bold" },
+                    { token: "number", foreground: "B5CEA8" },
+                    { token: "number.float", foreground: "B5CEA8" },
+                    { token: "number.hex", foreground: "B5CEA8" },
+                    { token: "comment", foreground: "6A9955", fontStyle: "italic" },
+                    { token: "operator", foreground: "D4D4D4" },
+                    { token: "delimiter", foreground: "D4D4D4" }
+                ],
+                colors: {
+                    "editor.background": "#1E1E1E",
+                    "editor.lineHighlightBackground": "#2A2D2E",
+                    "editorCursor.foreground": "#AEAFAD",
+                    "editorLineNumber.foreground": "#858585",
+                    "editorLineNumber.activeForeground": "#C6C6C6",
+                    "editor.selectionBackground": "#264F78"
+                }
+            });
+
+            // 2. One Dark Pro
+            monaco.editor.defineTheme("pystudio-onedark", {
+                base: "vs-dark",
+                inherit: true,
+                rules: [
+                    { token: "keyword", foreground: "C678DD", fontStyle: "bold" },
+                    { token: "type.identifier", foreground: "E5C07B", fontStyle: "bold" },
+                    { token: "support.function", foreground: "61AFEF" },
+                    { token: "entity.name.function", foreground: "61AFEF" },
+                    { token: "entity.name.class", foreground: "E5C07B", fontStyle: "bold" },
+                    { token: "variable.identifier", foreground: "E06C75" },
+                    { token: "variable.language", foreground: "E5C07B", fontStyle: "italic" },
+                    { token: "decorator", foreground: "E5C07B" },
+                    { token: "string", foreground: "98C379" },
+                    { token: "string.prefix", foreground: "C678DD", fontStyle: "bold" },
+                    { token: "string.escape", foreground: "56B6C2" },
+                    { token: "delimiter.interpolation", foreground: "C678DD", fontStyle: "bold" },
+                    { token: "number", foreground: "D19A66" },
+                    { token: "number.float", foreground: "D19A66" },
+                    { token: "number.hex", foreground: "D19A66" },
+                    { token: "comment", foreground: "7F848E", fontStyle: "italic" },
+                    { token: "operator", foreground: "56B6C2" },
+                    { token: "delimiter", foreground: "ABB2BF" }
+                ],
+                colors: {
+                    "editor.background": "#282C34",
+                    "editor.lineHighlightBackground": "#2C313C",
+                    "editorCursor.foreground": "#528BFF",
+                    "editorLineNumber.foreground": "#495162",
+                    "editorLineNumber.activeForeground": "#ABB2BF",
+                    "editor.selectionBackground": "#3E4451",
+                    "editorIndentGuide.background1": "#3B4048",
+                    "editorIndentGuide.activeBackground1": "#528BFF"
+                }
+            });
+
+            // 3. Monokai
+            monaco.editor.defineTheme("pystudio-monokai", {
+                base: "vs-dark",
+                inherit: true,
+                rules: [
+                    { token: "keyword", foreground: "F92672", fontStyle: "bold" },
+                    { token: "type.identifier", foreground: "66D9EF", fontStyle: "italic" },
+                    { token: "support.function", foreground: "A6E22E" },
+                    { token: "entity.name.function", foreground: "A6E22E" },
+                    { token: "entity.name.class", foreground: "66D9EF", fontStyle: "bold" },
+                    { token: "variable.identifier", foreground: "F8F8F2" },
+                    { token: "variable.language", foreground: "FD971F", fontStyle: "italic" },
+                    { token: "string", foreground: "E6DB74" },
+                    { token: "string.prefix", foreground: "F92672", fontStyle: "bold" },
+                    { token: "string.escape", foreground: "AE81FF" },
+                    { token: "delimiter.interpolation", foreground: "F92672", fontStyle: "bold" },
+                    { token: "number", foreground: "AE81FF" },
+                    { token: "number.float", foreground: "AE81FF" },
+                    { token: "comment", foreground: "75715E", fontStyle: "italic" },
+                    { token: "operator", foreground: "F92672" }
+                ],
+                colors: {
+                    "editor.background": "#272822",
+                    "editor.lineHighlightBackground": "#3E3D32",
+                    "editor.selectionBackground": "#49483E"
+                }
+            });
+
+            // 4. Batman x Avengers: Doomsday
+            monaco.editor.defineTheme("pystudio-doomsday", {
+                base: "vs-dark",
+                inherit: true,
+                rules: [
+                    { token: "keyword", foreground: "FF4757", fontStyle: "bold" },
+                    { token: "type.identifier", foreground: "00E676", fontStyle: "bold" },
+                    { token: "support.function", foreground: "F5C518" },
+                    { token: "entity.name.function", foreground: "F5C518", fontStyle: "bold" },
+                    { token: "entity.name.class", foreground: "00E676", fontStyle: "bold" },
+                    { token: "variable.identifier", foreground: "64D2FF" },
+                    { token: "variable.language", foreground: "FF6B81", fontStyle: "italic" },
+                    { token: "decorator", foreground: "FFD54F" },
+                    { token: "string", foreground: "E8A87C" },
+                    { token: "string.prefix", foreground: "FF4757", fontStyle: "bold" },
+                    { token: "string.escape", foreground: "F5C518" },
+                    { token: "delimiter.interpolation", foreground: "F5C518", fontStyle: "bold" },
+                    { token: "number", foreground: "C084FC" },
+                    { token: "number.float", foreground: "C084FC" },
+                    { token: "number.hex", foreground: "C084FC" },
+                    { token: "comment", foreground: "62728A", fontStyle: "italic" },
+                    { token: "operator", foreground: "CBD5E1" },
+                    { token: "delimiter", foreground: "94A3B8" }
+                ],
+                colors: {
+                    "editor.background": "#0B0E14",
+                    "editor.lineHighlightBackground": "#131924",
+                    "editorCursor.foreground": "#F5C518",
+                    "editorLineNumber.foreground": "#475569",
+                    "editorLineNumber.activeForeground": "#F5C518",
+                    "editor.selectionBackground": "#1B3B2B",
+                    "editorIndentGuide.background1": "#1E293B",
+                    "editorIndentGuide.activeBackground1": "#00E676"
+                }
+            });
+        }
+
+        function registerPythonIntelliSense() {
+            const K = monaco.languages.CompletionItemKind;
+            const R = monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet;
+
+            const METHODS_BY_TYPE = {
+                str: [
+                    ["upper()", "upper()", "Return uppercase copy of the string"],
+                    ["lower()", "lower()", "Return lowercase copy of the string"],
+                    ["strip()", "strip(${1})", "Remove leading and trailing whitespace"],
+                    ["split()", "split(${1:sep})", "Split string into a list of substrings"],
+                    ["join()", "join(${1:iterable})", "Join an iterable of strings"],
+                    ["replace()", "replace(${1:old}, ${2:new})", "Replace occurrences of substring"],
+                    ["format()", "format(${1})", "Format string placeholders"],
+                    ["startswith()", "startswith(${1:prefix})", "Check if string starts with prefix"],
+                    ["endswith()", "endswith(${1:suffix})", "Check if string ends with suffix"],
+                    ["find()", "find(${1:sub})", "Return lowest index of substring or -1"]
+                ],
+                list: [
+                    ["append()", "append(${1:item})", "Add an item to the end of the list"],
+                    ["extend()", "extend(${1:iterable})", "Extend list by appending elements"],
+                    ["insert()", "insert(${1:index}, ${2:item})", "Insert an item at a given position"],
+                    ["pop()", "pop(${1:-1})", "Remove and return item at index"],
+                    ["remove()", "remove(${1:value})", "Remove first occurrence of value"],
+                    ["sort()", "sort(${1:reverse=False})", "Sort the list in place"],
+                    ["reverse()", "reverse()", "Reverse the elements in place"],
+                    ["clear()", "clear()", "Remove all items from the list"],
+                    ["copy()", "copy()", "Return a shallow copy of the list"]
+                ],
+                dict: [
+                    ["get()", "get(${1:key}, ${2:default})", "Return value for key if present, else default"],
+                    ["keys()", "keys()", "Return a view of dictionary keys"],
+                    ["values()", "values()", "Return a view of dictionary values"],
+                    ["items()", "items()", "Return a view of (key, value) pairs"],
+                    ["update()", "update(${1:other})", "Update dictionary with key/value pairs"],
+                    ["pop()", "pop(${1:key})", "Remove specified key and return value"],
+                    ["setdefault()", "setdefault(${1:key}, ${2:default})", "Get key or set default if missing"]
+                ],
+                set: [
+                    ["add()", "add(${1:elem})", "Add an element to the set"],
+                    ["remove()", "remove(${1:elem})", "Remove an element; raises KeyError if missing"],
+                    ["discard()", "discard(${1:elem})", "Remove element if present"],
+                    ["union()", "union(${1:other})", "Return union of sets"],
+                    ["intersection()", "intersection(${1:other})", "Return intersection of sets"]
+                ]
+            };
+
+            const BUILTIN_TYPES = [
+                ["int", "int(${1:0})", "Integer data type"],
+                ["float", "float(${1:0.0})", "Floating-point number data type"],
+                ["str", "str(${1:''})", "Text string data type"],
+                ["bool", "bool(${1:True})", "Boolean data type (True / False)"],
+                ["list", "list(${1:[]})", "Mutable sequence data type"],
+                ["dict", "dict(${1:{}})", "Key-value mapping data type"],
+                ["set", "set(${1:[]})", "Unordered collection of unique elements"],
+                ["tuple", "tuple(${1:()})", "Immutable sequence data type"],
+                ["None", "None", "Null / absence of value"],
+                ["True", "True", "Boolean true constant"],
+                ["False", "False", "Boolean false constant"]
+            ];
+
+            const BUILTIN_FUNCS = [
+                ["print", "print(${1:value})", "Print objects to the terminal"],
+                ["len", "len(${1:obj})", "Return the length (number of items) of an object"],
+                ["range", "range(${1:start}, ${2:stop})", "Return an immutable sequence of numbers"],
+                ["input", "input(${1:'Prompt: '})", "Read a string from standard input"],
+                ["enumerate", "enumerate(${1:iterable})", "Return enumerate object yielding (index, value)"],
+                ["zip", "zip(${1:iter1}, ${2:iter2})", "Iterate over several iterables in parallel"],
+                ["sorted", "sorted(${1:iterable})", "Return a new sorted list"],
+                ["sum", "sum(${1:iterable})", "Sum items of an iterable"],
+                ["min", "min(${1:iterable})", "Return the smallest item"],
+                ["max", "max(${1:iterable})", "Return the largest item"],
+                ["abs", "abs(${1:x})", "Return the absolute value of a number"],
+                ["round", "round(${1:number}, ${2:2})", "Round a number to a given precision"],
+                ["isinstance", "isinstance(${1:obj}, ${2:type})", "Check if object is an instance of type"],
+                ["type", "type(${1:obj})", "Return the type of an object"],
+                ["map", "map(${1:func}, ${2:iterable})", "Apply function to every item of iterable"],
+                ["filter", "filter(${1:func}, ${2:iterable})", "Construct an iterator from elements returning true"]
+            ];
+
+            const SNIPPETS = [
+                ["def", "def ${1:func_name}(${2:params}) -> ${3:None}:\n\t${4:pass}", "Define a function"],
+                ["class", "class ${1:ClassName}:\n\tdef __init__(self, ${2:args}):\n\t\t${3:pass}", "Define a class"],
+                ["for", "for ${1:item} in ${2:iterable}:\n\t${3:pass}", "For loop"],
+                ["if", "if ${1:condition}:\n\t${2:pass}", "If statement"],
+                ["ifelse", "if ${1:condition}:\n\t${2:pass}\nelse:\n\t${3:pass}", "If / else statement"],
+                ["while", "while ${1:condition}:\n\t${2:pass}", "While loop"],
+                ["try", "try:\n\t${1:pass}\nexcept ${2:Exception} as ${3:e}:\n\tprint(${3:e})", "Try / except block"],
+                ["main", "if __name__ == \"__main__\":\n\t${1:main()}", "Main entry point guard"],
+                ["listcomp", "[${1:expr} for ${2:x} in ${3:iterable}]", "List comprehension"]
+            ];
+
+            const KEYWORDS = [
+                "and", "as", "assert", "async", "await", "break", "continue", "del",
+                "elif", "else", "except", "finally", "from", "global", "import",
+                "in", "is", "lambda", "nonlocal", "not", "or", "pass", "raise", "return", "with", "yield"
+            ];
+
+            function analyzeCodeSymbols(code) {
+                const vars = new Map();
+                const funcs = new Map();
+                const classes = new Map();
+
+                const lines = code.split(/\r?\n/);
+                for (const line of lines) {
+                    const trimmed = line.trim();
+                    if (!trimmed || trimmed.startsWith("#")) continue;
+
+                    // Functions: def name(args):
+                    const fnMatch = trimmed.match(/^def\s+([a-zA-Z_]\w*)\s*\(([^)]*)\)/);
+                    if (fnMatch) {
+                        funcs.set(fnMatch[1], fnMatch[2]);
+                        // Extract parameter names as variables too
+                        fnMatch[2].split(",").forEach(p => {
+                            const pName = p.trim().split(":")[0].split("=")[0].trim().replace(/^\*+/, "");
+                            if (pName && pName !== "self" && pName !== "cls") {
+                                vars.set(pName, "param");
+                            }
+                        });
+                        continue;
+                    }
+
+                    // Classes: class Name
+                    const clsMatch = trimmed.match(/^class\s+([a-zA-Z_]\w*)/);
+                    if (clsMatch) {
+                        classes.set(clsMatch[1], "class");
+                        continue;
+                    }
+
+                    // Variables: name[: type] = value
+                    const varMatch = trimmed.match(/^([a-zA-Z_]\w*)(?:\s*:\s*([a-zA-Z_]\w*))?\s*=\s*(.+)$/);
+                    if (varMatch) {
+                        const [, vName, explicitType, rhs] = varMatch;
+                        let inferred = explicitType ? explicitType.toLowerCase() : "var";
+                        if (inferred === "var") {
+                            if (/^["'fFrRuUbB]/.test(rhs)) inferred = "str";
+                            else if (/^\[/.test(rhs)) inferred = "list";
+                            else if (/^\{.*:.*\}/.test(rhs) || rhs.trim() === "{}") inferred = "dict";
+                            else if (/^\{/.test(rhs)) inferred = "set";
+                            else if (/^(True|False)\b/.test(rhs)) inferred = "bool";
+                            else if (/^\d+\.\d+/.test(rhs)) inferred = "float";
+                            else if (/^\d+/.test(rhs)) inferred = "int";
+                        }
+                        vars.set(vName, inferred);
+                    }
+
+                    // Loop variables: for x in ...
+                    const forMatch = trimmed.match(/^for\s+([a-zA-Z_]\w*)\s+in\s+/);
+                    if (forMatch) {
+                        vars.set(forMatch[1], "var");
+                    }
+                }
+                return { vars, funcs, classes };
+            }
+
+            monaco.languages.registerCompletionItemProvider("python", {
+                triggerCharacters: [".", " "],
+                provideCompletionItems: function (model, position) {
+                    const code = model.getValue();
+                    const { vars, funcs, classes } = analyzeCodeSymbols(code);
+
+                    const lineUntilPos = model.getValueInRange({
+                        startLineNumber: position.lineNumber,
+                        startColumn: 1,
+                        endLineNumber: position.lineNumber,
+                        endColumn: position.column
+                    });
+
+                    const word = model.getWordUntilPosition(position);
+                    const range = {
+                        startLineNumber: position.lineNumber,
+                        endLineNumber: position.lineNumber,
+                        startColumn: word.startColumn,
+                        endColumn: word.endColumn
+                    };
+
+                    // Dot completion: e.g. my_str. or scores.
+                    const dotMatch = lineUntilPos.match(/([a-zA-Z_]\w*)\.\w*$/);
+                    if (dotMatch) {
+                        const objName = dotMatch[1];
+                        const objType = vars.get(objName);
+                        const suggestions = [];
+
+                        const addMethods = (typeKey) => {
+                            (METHODS_BY_TYPE[typeKey] || []).forEach(([label, insert, doc]) => {
+                                suggestions.push({
+                                    label,
+                                    kind: K.Method,
+                                    insertText: insert,
+                                    insertTextRules: R,
+                                    detail: `${typeKey} method`,
+                                    documentation: doc,
+                                    range
+                                });
+                            });
+                        };
+
+                        if (objType && METHODS_BY_TYPE[objType]) {
+                            addMethods(objType);
+                        } else {
+                            // Offer common methods across str/list/dict if type is unknown
+                            ["str", "list", "dict"].forEach(addMethods);
+                        }
+                        return { suggestions };
+                    }
+
+                    const suggestions = [];
+
+                    // User-defined variables
+                    vars.forEach((vType, vName) => {
+                        suggestions.push({
+                            label: vName,
+                            kind: K.Variable,
+                            insertText: vName,
+                            detail: `variable (${vType})`,
+                            documentation: `Variable defined in ${activeFile}`,
+                            range
+                        });
+                    });
+
+                    // User-defined functions
+                    funcs.forEach((params, fName) => {
+                        suggestions.push({
+                            label: fName,
+                            kind: K.Function,
+                            insertText: `${fName}(${params ? "${1}" : ""})`,
+                            insertTextRules: R,
+                            detail: `def ${fName}(${params})`,
+                            documentation: `User-defined function in ${activeFile}`,
+                            range
+                        });
+                    });
+
+                    // User-defined classes
+                    classes.forEach((_, cName) => {
+                        suggestions.push({
+                            label: cName,
+                            kind: K.Class,
+                            insertText: `${cName}(${1})`,
+                            insertTextRules: R,
+                            detail: `class ${cName}`,
+                            range
+                        });
+                    });
+
+                    // Built-in Data Types
+                    BUILTIN_TYPES.forEach(([label, insert, doc]) => {
+                        suggestions.push({
+                            label,
+                            kind: K.TypeParameter,
+                            insertText: insert,
+                            insertTextRules: R,
+                            detail: "data type",
+                            documentation: doc,
+                            range
+                        });
+                    });
+
+                    // Built-in Functions
+                    BUILTIN_FUNCS.forEach(([label, insert, doc]) => {
+                        suggestions.push({
+                            label,
+                            kind: K.Function,
+                            insertText: insert,
+                            insertTextRules: R,
+                            detail: "builtin function",
+                            documentation: doc,
+                            range
+                        });
+                    });
+
+                    // Snippets
+                    SNIPPETS.forEach(([label, insert, doc]) => {
+                        suggestions.push({
+                            label,
+                            kind: K.Snippet,
+                            insertText: insert,
+                            insertTextRules: R,
+                            detail: "snippet",
+                            documentation: doc,
+                            range
+                        });
+                    });
+
+                    // Keywords
+                    KEYWORDS.forEach(kw => {
+                        suggestions.push({
+                            label: kw,
+                            kind: K.Keyword,
+                            insertText: kw,
+                            detail: "keyword",
+                            range
+                        });
+                    });
+
+                    return { suggestions };
+                }
+            });
+        }
+
+        // ==========================================
+        // 4. UI Controls (Theme, Font Size, Examples, Resizer)
+        // ==========================================
+        const themeDropdown = document.getElementById("theme-dropdown");
+        document.getElementById("theme-trigger").addEventListener("click", (e) => {
+            e.stopPropagation();
+            themeDropdown.classList.toggle("open");
+        });
+
+        document.querySelectorAll("#theme-menu .theme-option").forEach(btn => {
+            btn.addEventListener("click", () => {
+                applyThemeUI(btn.dataset.theme);
+                themeDropdown.classList.remove("open");
+            });
+        });
+
+        document.addEventListener("click", (e) => {
+            if (!themeDropdown.contains(e.target)) {
+                themeDropdown.classList.remove("open");
+            }
+        });
+
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") themeDropdown.classList.remove("open");
+        });
+
+        function changeFontSize(delta) {
+            currentFontSize = Math.min(24, Math.max(11, currentFontSize + delta));
+            if (editor) {
+                editor.updateOptions({
+                    fontSize: currentFontSize,
+                    lineHeight: Math.round(currentFontSize * 1.65)
+                });
+            }
+        }
+
+        // Horizontal mouse-wheel scrolling on hidden-scrollbar tabs bar
+        document.getElementById("tabs-bar").addEventListener("wheel", (e) => {
+            if (e.deltaY !== 0) {
+                e.currentTarget.scrollLeft += e.deltaY;
+                e.preventDefault();
+            }
+        }, { passive: false });
+
+        // Draggable Terminal Resizer (Mouse + Touch)
+        (function initResizer() {
+            const resizer = document.getElementById("panel-resizer");
+            const panel = document.getElementById("bottom-panel");
+            let dragging = false;
+
+            function updateHeight(clientY) {
+                const statusH = 24;
+                const newHeight = window.innerHeight - clientY - statusH;
+                if (newHeight >= 90 && newHeight <= window.innerHeight * 0.65) {
+                    panel.style.height = `${newHeight}px`;
+                }
+            }
+
+            resizer.addEventListener("mousedown", () => {
+                dragging = true;
+                resizer.classList.add("dragging");
+            });
+
+            resizer.addEventListener("touchstart", () => {
+                dragging = true;
+                resizer.classList.add("dragging");
+            }, { passive: true });
+
+            window.addEventListener("mousemove", (e) => {
+                if (!dragging) return;
+                updateHeight(e.clientY);
+            });
+
+            window.addEventListener("touchmove", (e) => {
+                if (!dragging || !e.touches[0]) return;
+                updateHeight(e.touches[0].clientY);
+            }, { passive: true });
+
+            function stopDrag() {
+                if (dragging) {
+                    dragging = false;
+                    resizer.classList.remove("dragging");
+                }
+            }
+
+            window.addEventListener("mouseup", stopDrag);
+            window.addEventListener("touchend", stopDrag);
+        })();
+
+        // ==========================================
+        // 5. Pyodide Python Execution Engine
+        // ==========================================
+        let pyodide;
+        let ready = false;
+        let pendingInputCancel = null;
+
+        function cancelPendingInput() {
+            if (pendingInputCancel) {
+                pendingInputCancel();
+                pendingInputCancel = null;
+            }
+        }
+
+        window._pystudioTerminalInput = function (promptMsg) {
+            cancelPendingInput();
+            return new Promise((resolve, reject) => {
+                const out = document.getElementById("output");
+                const row = document.createElement("div");
+                row.className = "term-line term-input-row";
+
+                if (promptMsg) {
+                    const span = document.createElement("span");
+                    span.className = "term-prompt";
+                    span.textContent = promptMsg;
+                    row.appendChild(span);
+                }
+
+                const inputEl = document.createElement("input");
+                inputEl.type = "text";
+                inputEl.className = "term-input";
+                inputEl.autocomplete = "off";
+                inputEl.spellcheck = false;
+                row.appendChild(inputEl);
+
+                out.appendChild(row);
+                out.scrollTop = out.scrollHeight;
+                setStatus("Waiting for input...", "loading");
+
+                // Focus after DOM paints
+                setTimeout(() => inputEl.focus(), 0);
+
+                pendingInputCancel = () => {
+                    row.remove();
+                    reject(new Error("Input cancelled"));
+                };
+
+                inputEl.addEventListener("keydown", (e) => {
+                    if (e.key === "Enter") {
+                        e.preventDefault();
+                        const val = inputEl.value;
+                        pendingInputCancel = null;
+                        const echo = document.createElement("span");
+                        echo.className = "term-input-echo";
+                        echo.textContent = val;
+                        row.replaceChild(echo, inputEl);
+                        setStatus("Running...", "loading");
+                        resolve(val);
+                    }
+                });
+            });
+        };
+
+        const STATUS_ICONS = {
+            loading: `<svg class="svg-spin" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>`,
+            ready: `<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3.5 8.5 6.5 11.5 12.5 4.5"/></svg>`,
+            error: `<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="4" x2="12" y2="12"/><line x1="12" y1="4" x2="4" y2="12"/></svg>`
+        };
+
+        function setStatus(text, state = "ready") {
+            const bar = document.getElementById("statusbar");
+            bar.classList.remove("loading", "error");
+            if (state === "loading") bar.classList.add("loading");
+            if (state === "error") bar.classList.add("error");
+            document.getElementById("status-icon").innerHTML = STATUS_ICONS[state] || STATUS_ICONS.ready;
+            document.getElementById("status").textContent = text;
+        }
+
+        function appendTerminal(text, cls = "term-out") {
+            const out = document.getElementById("output");
+            const div = document.createElement("div");
+            div.className = `term-line ${cls}`;
+            div.textContent = text;
+            out.appendChild(div);
+            out.scrollTop = out.scrollHeight;
+        }
+
+        async function initializePython() {
+            const runBtn = document.getElementById("run-btn");
+            runBtn.disabled = true;
+            try {
+                pyodide = await loadPyodide();
+                // Support interactive input() directly inside the IDE terminal
+                await pyodide.runPythonAsync(`
+import ast as _pystudio_ast
+from js import _pystudioTerminalInput
+
+async def _pystudio_input(msg=""):
+    return str(await _pystudioTerminalInput(str(msg)))
+
+class _PystudioInputTransformer(_pystudio_ast.NodeTransformer):
+    def __init__(self, async_funcs):
+        self.async_funcs = async_funcs
+
+    def visit_FunctionDef(self, node):
+        self.generic_visit(node)
+        if node.name in self.async_funcs:
+            new_node = _pystudio_ast.AsyncFunctionDef(
+                name=node.name,
+                args=node.args,
+                body=node.body,
+                decorator_list=node.decorator_list,
+                returns=node.returns,
+                type_comment=getattr(node, "type_comment", None),
+            )
+            return _pystudio_ast.copy_location(new_node, node)
+        return node
+
+    def visit_Call(self, node):
+        self.generic_visit(node)
+        if isinstance(node.func, _pystudio_ast.Name):
+            if node.func.id == "input":
+                new_call = _pystudio_ast.Call(
+                    func=_pystudio_ast.Name(id="_pystudio_input", ctx=_pystudio_ast.Load()),
+                    args=node.args,
+                    keywords=node.keywords,
+                )
+                _pystudio_ast.copy_location(new_call, node)
+                return _pystudio_ast.copy_location(_pystudio_ast.Await(value=new_call), node)
+            if node.func.id in self.async_funcs:
+                return _pystudio_ast.copy_location(_pystudio_ast.Await(value=node), node)
+        return node
+
+def _pystudio_prepare(src):
+    tree = _pystudio_ast.parse(src)
+    async_funcs = set()
+    # Find functions that call input() or another async-converted function
+    changed = True
+    while changed:
+        changed = False
+        for node in _pystudio_ast.walk(tree):
+            if isinstance(node, _pystudio_ast.FunctionDef) and node.name not in async_funcs:
+                for child in _pystudio_ast.walk(node):
+                    if isinstance(child, _pystudio_ast.Call) and isinstance(child.func, _pystudio_ast.Name):
+                        if child.func.id == "input" or child.func.id in async_funcs:
+                            async_funcs.add(node.name)
+                            changed = True
+                            break
+    transformed = _PystudioInputTransformer(async_funcs).visit(tree)
+    _pystudio_ast.fix_missing_locations(transformed)
+    return _pystudio_ast.unparse(transformed)
+`);
+                ready = true;
+                runBtn.disabled = false;
+                setStatus("Python Ready (Pyodide)", "ready");
+            } catch (error) {
+                setStatus("Python failed to load: " + error, "error");
+                appendTerminal("Failed to initialize Pyodide: " + error, "term-err");
+            }
+        }
+
+        async function runCode() {
+            const out = document.getElementById("output");
+            if (!ready) {
+                appendTerminal("Please wait. Python is still loading...", "term-info");
+                return;
+            }
+
+            if (!activeFile) {
+                appendTerminal("No open file to run. Open a file from Explorer first.", "term-info");
+                return;
+            }
+            cancelPendingInput();
+            const code = editor ? editor.getValue() : "";
+            out.innerHTML = "";
+            const cmdRow = document.createElement("div");
+            cmdRow.className = "term-line term-cmd";
+            cmdRow.innerHTML = `<span class="term-cmd-dir">workspace</span><span class="term-cmd-arrow">&rsaquo;</span><span class="term-cmd-bin">python</span><span class="term-cmd-file">${escapeHtml(activeFile)}</span>`;
+            out.appendChild(cmdRow);
+            setStatus("Running...", "loading");
+
+            pyodide.setStdout({
+                batched: text => appendTerminal(text, "term-out")
+            });
+
+            pyodide.setStderr({
+                batched: text => appendTerminal(text, "term-err")
+            });
+
+            const t0 = performance.now();
+            try {
+                pyodide.globals.set("_pystudio_src", code);
+                const preparedCode = await pyodide.runPythonAsync("_pystudio_prepare(_pystudio_src)");
+                await pyodide.runPythonAsync(preparedCode);
+                const elapsed = Math.round(performance.now() - t0);
+                document.getElementById("exec-time").textContent = `${elapsed} ms`;
+                appendTerminal(`[Finished in ${elapsed} ms]`, "term-info");
+                setStatus(`Execution completed (${elapsed} ms)`, "ready");
+
+                const normalizedCode = code.replace(/\s+/g, " ").trim();
+                if (normalizedCode.length > 0 && normalizedCode !== lastRewardedCode) {
+                    lastRewardedCode = normalizedCode;
+                    try {
+                        localStorage.setItem("pystudio_last_rewarded_v1", lastRewardedCode);
+                    } catch { /* ignore */ }
+                    earnShadilsPoints(20);
+                } else {
+                    appendTerminal("[No points awarded — modify your code to earn +20 Shadils Points]", "term-info");
+                }
+
+                // Inspect live variables for Variables Inspector
+                const varsJson = await pyodide.runPythonAsync(`
+import json as _pystudio_json
+_pystudio_vars = []
+for _k, _v in list(globals().items()):
+    if not _k.startswith("_") and _k not in ("builtins", "prompt"):
+        _t = type(_v).__name__
+        if _t not in ("module", "function", "type"):
+            _pystudio_vars.append({"name": _k, "type": _t, "value": repr(_v)[:120]})
+_pystudio_json.dumps(_pystudio_vars)
+`);
+                lastVariables = JSON.parse(varsJson);
+                if (sidebarMode === "vars") renderSidebar();
+            } catch (error) {
+                const elapsed = Math.round(performance.now() - t0);
+                document.getElementById("exec-time").textContent = `${elapsed} ms`;
+                appendTerminal(error.toString(), "term-err");
+                setStatus("Execution error", "error");
+            }
+        }
+
+        let shadilsPoints = 0;
+        let lastRewardedCode = "";
+        try {
+            shadilsPoints = parseInt(localStorage.getItem("pystudio_shadils_points_v1") || "0", 10) || 0;
+            lastRewardedCode = localStorage.getItem("pystudio_last_rewarded_v1") || "";
+        } catch {
+            shadilsPoints = 0;
+            lastRewardedCode = "";
+        }
+        document.getElementById("shadils-points").textContent = shadilsPoints;
+
+        function earnShadilsPoints(amount) {
+            const start = shadilsPoints;
+            const target = start + amount;
+            shadilsPoints = target;
+            try {
+                localStorage.setItem("pystudio_shadils_points_v1", String(shadilsPoints));
+            } catch { /* ignore */ }
+
+            const pill = document.getElementById("shadils-points-pill");
+            const coin = document.getElementById("shadils-coin-svg");
+            const valEl = document.getElementById("shadils-points");
+
+            // Smooth coin flip & glow pulse
+            coin.classList.remove("coin-flip");
+            pill.classList.remove("earn-glow");
+            void coin.offsetWidth;
+            coin.classList.add("coin-flip");
+            pill.classList.add("earn-glow");
+            setTimeout(() => pill.classList.remove("earn-glow"), 550);
+
+            // Smooth number count-up
+            const duration = 450;
+            const tStart = performance.now();
+            function tick(now) {
+                const progress = Math.min(1, (now - tStart) / duration);
+                const eased = 1 - Math.pow(1 - progress, 3);
+                valEl.textContent = Math.round(start + (target - start) * eased);
+                if (progress < 1) requestAnimationFrame(tick);
+            }
+            requestAnimationFrame(tick);
+
+            // Floating +20 badge with mini SVG coin
+            const rect = pill.getBoundingClientRect();
+            const floater = document.createElement("div");
+            floater.className = "points-float";
+            floater.style.left = `${rect.left + rect.width / 2 - 26}px`;
+            floater.style.top = `${rect.bottom + 6}px`;
+            floater.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffd233" stroke="#1a1405" stroke-width="2.2"/><path d="M12 7.2l1.3 2.7 3 .4-2.2 2.1.5 3-2.6-1.4-2.6 1.4.5-3-2.2-2.1 3-.4L12 7.2z" fill="#fffbe6"/></svg><span>+${amount}</span>`;
+            document.body.appendChild(floater);
+            setTimeout(() => floater.remove(), 980);
+        }
+
+        function clearTerminal() {
+            cancelPendingInput();
+            document.getElementById("output").innerHTML = "";
+            document.getElementById("exec-time").textContent = "";
+            setStatus(ready ? "Python Ready (Pyodide)" : "Loading Python (Pyodide)...", ready ? "ready" : "loading");
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            } else {
+                document.exitFullscreen().catch(() => {});
+            }
+        }
+
+        window.addEventListener("keydown", (e) => {
+            if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "f") {
+                e.preventDefault();
+                e.stopPropagation();
+                toggleFullscreen();
+            }
+        }, true);
+
+        // Clicking anywhere in terminal focuses active input if waiting
+        document.getElementById("output").addEventListener("click", () => {
+            const activeInput = document.querySelector("#output .term-input");
+            if (activeInput) activeInput.focus();
+        });
+
+        initializePython();
+    </script>
+</body>
+
+</html>
